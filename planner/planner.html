@@ -1,0 +1,231 @@
+<!-- fitness planner ui -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Trainova – AI Fitness Planner</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #050505;
+      font-family: Arial, Helvetica, sans-serif;
+      color: white;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    #top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 25px;
+      border-bottom: 1px solid #2a0000;
+    }
+
+    .logo {
+  height:60px;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+
+    #title {
+      color: #ff2e2e;
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    /* CHAT AREA */
+    #chat {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 75%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      line-height: 1.5;
+      font-size: 15px;
+      animation: fadeIn 0.25s ease;
+      white-space: pre-wrap;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #ff2e2e;
+      color: black;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: #1a1a1a;
+      border: 1px solid #2a0000;
+      border-bottom-left-radius: 4px;
+    }
+
+    /* QUICK PROMPTS */
+    #quick {
+      display: flex;
+      gap: 10px;
+      padding: 10px 20px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid #ff2e2e;
+      color: #ff2e2e;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+    .chip:hover {
+      background: #ff2e2e;
+      color: black;
+    }
+
+    /* INPUT AREA */
+    #input-area {
+      display: flex;
+      padding: 20px;
+      border-top: 1px solid #2a0000;
+      gap: 12px;
+      background: #050505;
+    }
+
+    #input {
+      flex: 1;
+      padding: 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+      outline: none;
+    }
+
+    #send {
+      background: #ff2e2e;
+      border: none;
+      padding: 14px 22px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #send:hover {
+      background: #e60000;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div id="top-bar">
+    <img src="https://res.cloudinary.com/ddya8nbeg/image/upload/v1769888742/logo_1_ryqnzq.jpg" alt="Trainova Logo" class="logo" />
+    <div id="title">AI Fitness Planner</div>
+  </div>
+
+  <!-- QUICK PROMPTS -->
+  <div id="quick">
+    <div class="chip" onclick="quickAsk('Make a 4 day beginner workout plan')">Beginner Plan</div>
+    <div class="chip" onclick="quickAsk('Create a fat loss home workout plan')">Fat Loss</div>
+    <div class="chip" onclick="quickAsk('Suggest a muscle building gym routine')">Build Muscle</div>
+    <div class="chip" onclick="quickAsk('Give me a healthy diet plan for fitness')">Diet Plan</div>
+  </div>
+
+  <!-- CHAT AREA -->
+  <div id="chat"></div>
+
+  <!-- INPUT AREA -->
+  <div id="input-area">
+    <input id="input" placeholder="Ask about workouts, diet, plans... 💪" />
+    <button id="send" onclick="sendMsg()">Send</button>
+  </div>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("input");
+
+
+
+    function addMsg(text, type) {
+      const div = document.createElement("div");
+      div.className = `msg ${type}`;
+      div.innerText = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function quickAsk(text) {
+      input.value = text;
+      sendMsg();
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMsg();
+    });
+
+    async function sendMsg() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMsg(text, "user");
+      input.value = "";
+
+      // Typing indicator
+      const typing = document.createElement("div");
+      typing.className = "msg bot";
+      typing.innerText = "Trainova is thinking... 🤖";
+      chat.appendChild(typing);
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const res = await fetch("http://localhost:3000/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text })
+        });
+
+        const data = await res.json();
+        typing.remove();
+
+        if (data.reply) {
+          addMsg(data.reply, "bot");
+        } else {
+          addMsg("⚠️ No response from AI.", "bot");
+        }
+
+      } catch (e) {
+        typing.remove();
+        addMsg("⚠️ Cannot reach AI server. Is backend running?", "bot");
+      }
+    }
+
+    // Welcome message
+    addMsg("Hey 👋 I’m your Trainova AI Planner. Ask me for workout plans, diet advice, or fitness routines! 💪🔥", "bot");
+
+  </script>
+
+</body>
+</html>

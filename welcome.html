@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Fitness Coach – Login</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+    }
+
+    #left-bg {
+      flex: 2.10;
+      background-image: url("https://res.cloudinary.com/ddya8nbeg/image/upload/v1769935561/Untitled_design_1_lmxmup.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    #right-panel {
+      flex: 1;
+      background: black;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    #logo {
+      width: 300px;
+      max-height: 120px;
+      object-fit: contain;
+      margin-bottom: 30px;
+    }
+
+    #login-box {
+      width: 100%;
+      max-width: 360px;
+      background: #0f0f0f;
+      border-radius: 14px;
+      padding: 30px;
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
+      border: 1px solid #2a0000;
+    }
+
+    #login-box h2 {
+      text-align: center;
+      color: #ff2e2e;
+      margin-bottom: 25px;
+      letter-spacing: 1px;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .google-btn { background: white; color: black; }
+    .email-btn { background: #ff2e2e; color: white; }
+    .guest-btn { background: transparent; border: 1px solid #ff2e2e; color: #ff2e2e; }
+
+    .google-btn:hover { background: #e5e5e5; }
+    .email-btn:hover { background: #e60000; }
+    .guest-btn:hover { background: #ff2e2e; color: black; }
+
+    #footer-text {
+      margin-top: 20px;
+      color: #888;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      border: none;
+      font-size: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="left-bg"></div>
+
+  <div id="right-panel">
+
+    <img id="logo"
+      src="https://res.cloudinary.com/ddya8nbeg/image/upload/v1769888742/logo_1_ryqnzq.jpg"
+      alt="Logo" />
+
+    <div id="login-box">
+      <h2>Welcome</h2>
+
+      <input type="email" id="email" placeholder="Email" />
+      <input type="password" id="password" placeholder="Password" />
+
+      <button class="login-btn email-btn" onclick="emailLogin()">
+        Sign in with Email
+      </button>
+
+      <button class="login-btn google-btn" onclick="googleLogin()">
+        Sign in with Google
+      </button>
+
+      <button class="login-btn guest-btn" onclick="guestLogin()">
+        Continue as Guest
+      </button>
+
+      <div id="footer-text">
+        Your AI Fitness Coach awaits 🔥
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 🔥 FIREBASE SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signInWithEmailAndPassword,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB-Af3JD-kBu01boD6nO0xHWFv2b3_0wvk",
+      authDomain: "trainova-7fa4e.firebaseapp.com",
+      projectId: "trainova-7fa4e",
+      storageBucket: "trainova-7fa4e.firebasestorage.app",
+      messagingSenderId: "164929795279",
+      appId: "1:164929795279:web:0acc64b5d0b4d535f033ba",
+      measurementId: "G-S9QD6HJ17Z"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    // ✅ GOOGLE LOGIN
+    window.googleLogin = async function () {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+
+    // ✅ EMAIL LOGIN
+    window.emailLogin = async function () {
+      try {
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+
+    // ✅ GUEST MODE (unchanged)
+    window.guestLogin = function () {
+      window.location.replace("home.html");
+    };
+
+    // 🔥 AUTH STATE LISTENER (THIS IS THE FIX)
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.replace("home.html");
+      }
+    });
+  </script>
+
+</body>
+</html>
